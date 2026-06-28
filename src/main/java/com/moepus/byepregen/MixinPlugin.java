@@ -23,6 +23,12 @@ public final class MixinPlugin implements IMixinConfigPlugin {
             "com.moepus.byepregen.mixin.gcfree.";
     private static final String PALETTED_CONTAINER_NO_LITHIUM =
             "com.moepus.byepregen.mixin.PalettedContainerNoLithiumMixin";
+    private static final String C2ME_SERVER_BLOCK_TICKING =
+            "com.ishland.c2me.rewrites.chunksystem.common.statuses.ServerBlockTicking";
+    private static final String C2ME_COMPAT_MIXIN =
+            "com.moepus.byepregen.mixin.compat.C2MEServerBlockTickingMixin";
+    private static final String VANILLA_CHUNK_STATUS_PRENORM_MIXIN =
+            "com.moepus.byepregen.mixin.ChunkStatusPostProcessingPreNormMixin";
 
     @Override
     public void onLoad(String mixinPackage) {
@@ -37,6 +43,7 @@ public final class MixinPlugin implements IMixinConfigPlugin {
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
         boolean gcFreeSaveEnabled = ConfigParser.getConfig().enableGcFreeWorldgenSave;
         boolean placedFeatureEnabled = ConfigParser.getConfig().enablePlacedFeatureMixin;
+        boolean hasC2MEChunkSystem = hasClass(C2ME_SERVER_BLOCK_TICKING);
         if (mixinClassName.equals(PLACED_FEATURE_MIXIN)
                 || mixinClassName.equals(PLACEMENT_MODIFIER_MIXIN)
                 || mixinClassName.startsWith(PLACEMENT_MIXIN_PREFIX)) {
@@ -44,6 +51,10 @@ public final class MixinPlugin implements IMixinConfigPlugin {
         }
 
         return switch (mixinClassName) {
+            case C2ME_COMPAT_MIXIN ->
+                    hasC2MEChunkSystem;
+            case VANILLA_CHUNK_STATUS_PRENORM_MIXIN ->
+                    !hasC2MEChunkSystem;
             case FASTNOISE_COMPAT_MIXIN ->
                     hasClass("org.codeberg.zenxarch.fastnoise.noise.FastChunkSection");
             case FASTNOISE_BIOME_COMPAT_MIXIN ->
